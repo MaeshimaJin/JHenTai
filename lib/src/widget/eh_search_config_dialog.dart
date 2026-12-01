@@ -170,11 +170,11 @@ class _EHSearchConfigDialogState extends State<EHSearchConfigDialog> {
                     onChanged: (value) => setState(() => searchConfig.includeFavorited = value),
                   ),
                 ],
-                _buildSearchExpungedGalleriesSwitch(),
-                _buildOnlySearchGalleriesWithTorrentsSwitch(),
-                _buildPageRangeSelector(),
-                _buildRatingSelector(),
                 if (historyReadFilter == null) ...[
+                  _buildSearchExpungedGalleriesSwitch(),
+                  _buildOnlySearchGalleriesWithTorrentsSwitch(),
+                  _buildPageRangeSelector(),
+                  _buildRatingSelector(),
                   _buildDisableFilterForLanguageSwitch(),
                   _buildDisableFilterForUploaderSwitch(),
                   _buildDisableFilterForTagsSwitch(),
@@ -601,11 +601,10 @@ class _EHSearchConfigDialogState extends State<EHSearchConfigDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('pagesBetween'.tr, style: const TextStyle(fontSize: 15)),
-          if (historyReadFilter == null)
-            GestureDetector(
-              child: const Icon(Icons.help, size: 15).marginOnly(left: 4),
-              onTap: () => toast('pageRangeSelectHint'.tr, isShort: false),
-            ),
+          GestureDetector(
+            child: const Icon(Icons.help, size: 15).marginOnly(left: 4),
+            onTap: () => toast('pageRangeSelectHint'.tr, isShort: false),
+          ),
         ],
       ),
       trailing: SizedBox(

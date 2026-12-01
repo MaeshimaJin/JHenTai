@@ -51,7 +51,7 @@ class _PagedFavorites extends FavoriteGalleryService {
   Stream<GalleryPageInfo> pages(SearchConfig search, int account) => Stream.fromIterable(source);
 }
 
-GalleryHistoryModel _gallery(int gid, String title, {String category = 'Manga', bool expunged = true, int? torrents = 1}) {
+GalleryHistoryModel _gallery(int gid, String title, {String category = 'Manga'}) {
   return GalleryHistoryModel(
     galleryUrl: GalleryUrl.parse('https://e-hentai.org/g/$gid/abc123abcd/'),
     title: title,
@@ -62,8 +62,7 @@ GalleryHistoryModel _gallery(int gid, String title, {String category = 'Manga', 
     language: 'japanese',
     uploader: 'user',
     publishTime: '',
-    isExpunged: expunged,
-    torrentCount: torrents,
+    isExpunged: false,
     tags: [],
   );
 }
@@ -119,7 +118,7 @@ void main() {
     await readProgressService.updateReadProgress('8', 3);
     await historyAndFavoriteSetting.setHistoryFilters(
       HistoryReadFilter.unread,
-      SearchConfig(searchType: SearchType.history, includeFavorited: false, minimumRating: 4),
+      SearchConfig(searchType: SearchType.history, includeFavorited: false, includeMisc: false),
     );
     await historyAndFavoriteSetting.setFavoriteSortByTitle(true);
     await historyAndFavoriteSetting.setFavoriteAliases({'0': '  待读  ', '2': '  '});
@@ -144,7 +143,7 @@ void main() {
     reloaded.applyBeanConfig((await localConfigService.read(configKey: reloaded.configEnum))!);
     expect(reloaded.readFilter.value, HistoryReadFilter.unread);
     expect(reloaded.favoriteAliases, {'0': '待读'});
-    expect(reloaded.historySearch.value.minimumRating, 4);
+    expect(reloaded.historySearch.value.includeMisc, false);
     expect(reloaded.historySearch.value.includeFavorited, false);
     expect(reloaded.favoriteSortByTitle.value, true);
 
@@ -153,8 +152,8 @@ void main() {
     expect(reloaded.favoriteSortByTitle.value, false);
   });
 
-  test('history filters combine before pagination and only exclude the current account’s favorites', () async {
-    for (final gallery in [_gallery(1, 'A'), _gallery(2, 'B'), _gallery(3, 'C', category: 'Misc'), _gallery(4, 'D', torrents: null)]) {
+  test('history ignores removed filters and only excludes the current account’s favorites', () async {
+    for (final gallery in [_gallery(1, 'A'), _gallery(2, 'B'), _gallery(3, 'C', category: 'Misc')]) {
       await historyService.record(gallery);
       await readProgressService.updateReadProgress(gallery.galleryUrl.gid.toString(), 0);
     }
@@ -165,9 +164,9 @@ void main() {
       includeMisc: false,
       onlySearchExpungedGalleries: true,
       onlyShowGalleriesWithTorrents: true,
-      pageAtLeast: 20,
-      pageAtMost: 20,
-      minimumRating: 4,
+      pageAtLeast: 40,
+      pageAtMost: 50,
+      minimumRating: 5,
       includeFavorited: false,
     );
     final rows = await GalleryHistoryDao.selectByPageIndex(0, 1, filter: HistoryReadFilter.read, search: search, account: 100);

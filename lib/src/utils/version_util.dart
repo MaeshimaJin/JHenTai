@@ -1,7 +1,8 @@
-/// v7.7.7
+/// Compare the upstream numeric versions, ignoring local suffixes and build numbers.
 int compareVersion(String a, String b) {
-  List<String> numberA = a.replaceFirst('v', '').split('.');
-  List<String> numberB = b.replaceFirst('v', '').split('.');
+  final suffix = RegExp(r'[-+]');
+  final numberA = a.replaceFirst('v', '').split(suffix).first.split('.');
+  final numberB = b.replaceFirst('v', '').split(suffix).first.split('.');
 
   if (numberA.length != numberB.length) {
     return 0;

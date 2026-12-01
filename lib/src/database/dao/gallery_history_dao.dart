@@ -22,28 +22,10 @@ class GalleryHistoryDao {
   static Expression<bool> _matchesFilters($GalleryHistoryV2Table history, HistoryReadFilter filter, SearchConfig? search, int? account) {
     final conditions = [_matchesReadFilter(history, filter)];
     if (search != null) {
-      Expression<T> field<T extends Object>(String path) => FunctionCallExpression<T>('json_extract', [history.jsonBody, Variable(path)]);
       final categories = search.galleryCategories;
       if (categories.containsValue(false)) {
-        conditions.add(field<String>(r'$.category').isIn(categories.entries.where((entry) => entry.value).map((entry) => entry.key)));
-      }
-      if (search.onlySearchExpungedGalleries) {
-        conditions.add(field<bool>(r'$.isExpunged').equals(true));
-      }
-      if (search.onlyShowGalleriesWithTorrents) {
-        conditions.add(field<int>(r'$.torrentCount').isBiggerThanValue(0));
-      }
-      final minimumPages = search.pageAtLeast;
-      final maximumPages = search.pageAtMost;
-      final pages = field<int>(r'$.pageCount');
-      if (minimumPages != null) {
-        conditions.add(pages.isBiggerOrEqualValue(minimumPages));
-      }
-      if (maximumPages != null && (minimumPages == null || maximumPages >= minimumPages)) {
-        conditions.add(pages.isSmallerOrEqualValue(maximumPages));
-      }
-      if (search.minimumRating > 1) {
-        conditions.add(field<double>(r'$.rating').isBiggerOrEqualValue(search.minimumRating.toDouble()));
+        final categoryName = FunctionCallExpression<String>('json_extract', [history.jsonBody, const Constant(r'$.category')]);
+        conditions.add(categoryName.isIn(categories.entries.where((entry) => entry.value).map((entry) => entry.key)));
       }
       if (!search.includeFavorited && account != null) {
         final config = appDb.localConfig;
