@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_list_view/flutter_list_view.dart';
-import 'package:get/get.dart';
 import 'package:jhentai/src/config/ui_config.dart';
 import 'package:jhentai/src/service/archive_download_service.dart';
 import 'package:jhentai/src/service/gallery_download/gallery_download_service.dart';
@@ -24,6 +23,7 @@ Widget EHGalleryCollection({
   CardContextMenuCallback? handleLongPressCard,
   CardContextMenuCallback? handleSecondaryTapCard,
   VoidCallback? handleLoadMore,
+  bool showGridReadingProgress = false,
 }) {
   Widget _buildGalleryList() {
     /// use FlutterSliverList to [keepPosition] when insert items at top
@@ -85,6 +85,7 @@ Widget EHGalleryCollection({
 
             return EHGalleryWaterFlowCard(
               gallery: galleries[index],
+              showReadingProgress: showGridReadingProgress,
               downloaded: galleryDownloadService.containGallery(galleries[index].gid) || archiveDownloadService.containArchive(galleries[index].gid),
               listMode: listMode,
               handleTapCard: handleTapCard,

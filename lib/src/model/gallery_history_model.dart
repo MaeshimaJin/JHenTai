@@ -11,6 +11,7 @@ class GalleryHistoryModel {
   String uploader;
   String publishTime;
   bool isExpunged;
+  int? torrentCount;
   List<String> tags;
 
   GalleryHistoryModel({
@@ -24,6 +25,7 @@ class GalleryHistoryModel {
     required this.uploader,
     required this.publishTime,
     required this.isExpunged,
+    this.torrentCount,
     required this.tags,
   });
 
@@ -39,6 +41,7 @@ class GalleryHistoryModel {
       "uploader": this.uploader,
       "publishTime": this.publishTime,
       "isExpunged": this.isExpunged,
+      "torrentCount": torrentCount,
       "tags": this.tags,
     };
   }
@@ -55,6 +58,7 @@ class GalleryHistoryModel {
       uploader: json["uploader"],
       publishTime: json["publishTime"],
       isExpunged: json["isExpunged"],
+      torrentCount: json["torrentCount"],
       tags: json["tags"].cast<String>(),
     );
   }

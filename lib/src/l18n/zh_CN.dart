@@ -3,6 +3,9 @@ import 'dart:core';
 class zh_CN {
   static Map<String, String> keys() {
     return {
+      'favoriteSortByTitle': '画廊名称',
+      'includeFavoritedGalleries': '包括已收藏',
+      'syncHistoryFavorites': '刷新历史中的收藏标记',
       'favoriteAliasesHint': '留空即可使用收藏夹原名。',
       'historyFilterAll': '全部',
       'historyFilterRead': '已阅读',

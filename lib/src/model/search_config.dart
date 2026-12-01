@@ -46,6 +46,7 @@ class SearchConfig {
 
   /// Favorite search
   int? searchFavoriteCategoryIndex;
+  bool includeFavorited;
 
   SearchConfig({
     this.searchType = SearchType.gallery,
@@ -71,6 +72,7 @@ class SearchConfig {
     this.disableFilterForUploader = false,
     this.disableFilterForTags = false,
     this.searchFavoriteCategoryIndex,
+    this.includeFavorited = true,
   });
 
   SearchConfig.nonHOnly({
@@ -97,7 +99,21 @@ class SearchConfig {
     this.disableFilterForUploader = false,
     this.disableFilterForTags = false,
     this.searchFavoriteCategoryIndex,
+    this.includeFavorited = true,
   });
+
+  Map<String, bool> get galleryCategories => {
+        'Doujinshi': includeDoujinshi,
+        'Manga': includeManga,
+        'Artist CG': includeArtistCG,
+        'Game CG': includeGameCg,
+        'Western': includeWestern,
+        'Non-H': includeNonH,
+        'Image Set': includeImageSet,
+        'Cosplay': includeCosplay,
+        'Asian Porn': includeAsianPorn,
+        'Misc': includeMisc,
+      };
 
   void enableAllCategories() {
     includeDoujinshi = true;
@@ -287,6 +303,7 @@ class SearchConfig {
       disableFilterForUploader: json["disableFilterForUploader"],
       disableFilterForTags: json["disableFilterForTags"],
       searchFavoriteCategoryIndex: json["searchFavoriteCategoryIndex"],
+      includeFavorited: json["includeFavorited"] as bool? ?? true,
     );
   }
 
@@ -315,6 +332,7 @@ class SearchConfig {
       "disableFilterForUploader": disableFilterForUploader,
       "disableFilterForTags": disableFilterForTags,
       "searchFavoriteCategoryIndex": searchFavoriteCategoryIndex,
+      "includeFavorited": includeFavorited,
     };
   }
 
@@ -365,7 +383,8 @@ class SearchConfig {
       disableFilterForLanguage: disableFilterForLanguage ?? this.disableFilterForLanguage,
       disableFilterForUploader: disableFilterForUploader ?? this.disableFilterForUploader,
       disableFilterForTags: disableFilterForTags ?? this.disableFilterForTags,
-      searchFavoriteCategoryIndex: searchFavoriteCategoryIndex ?? searchFavoriteCategoryIndex,
+      searchFavoriteCategoryIndex: searchFavoriteCategoryIndex,
+      includeFavorited: includeFavorited,
     );
   }
 

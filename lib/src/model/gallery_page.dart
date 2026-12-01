@@ -2,7 +2,7 @@ import 'package:jhentai/src/model/gallery_count.dart';
 
 import 'gallery.dart';
 
-enum FavoriteSortOrder { favoritedTime, publishedTime }
+enum FavoriteSortOrder { favoritedTime, publishedTime, title }
 
 class GalleryPageInfo {
   final GalleryCount? totalCount;

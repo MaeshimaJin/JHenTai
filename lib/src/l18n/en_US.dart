@@ -3,6 +3,9 @@ import 'dart:core';
 class en_US {
   static Map<String, String> keys() {
     return {
+      'favoriteSortByTitle': 'Gallery title',
+      'includeFavoritedGalleries': 'Include favorited galleries',
+      'syncHistoryFavorites': 'Refresh favorite markers in history',
       'favoriteAliasesHint': 'Leave a field blank to use the original folder name.',
       'historyFilterAll': 'All',
       'historyFilterRead': 'Read',

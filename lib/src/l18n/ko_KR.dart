@@ -3,6 +3,9 @@ import 'dart:core';
 class ko_KR {
   static Map<String, String> keys() {
     return {
+      'favoriteSortByTitle': '갤러리 제목',
+      'includeFavoritedGalleries': '즐겨찾기에 추가한 갤러리 포함',
+      'syncHistoryFavorites': '기록의 즐겨찾기 표시 새로 고침',
       'favoriteAliasesHint': '원래 폴더 이름을 사용하려면 비워 두세요.',
       'historyFilterAll': '전체',
       'historyFilterRead': '읽음',

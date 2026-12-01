@@ -6,6 +6,7 @@ import 'package:jhentai/src/database/database.dart';
 import 'package:jhentai/src/enum/history_read_filter.dart';
 import 'package:jhentai/src/extension/list_extension.dart';
 import 'package:jhentai/src/model/gallery_history_model.dart';
+import 'package:jhentai/src/model/search_config.dart';
 
 import 'jh_service.dart';
 import 'log.dart';
@@ -32,6 +33,25 @@ class HistoryService with JHLifeCircleBeanErrorCatch implements JHLifeCircleBean
   Future<List<GalleryHistoryModel>> getByPageIndex(int pageIndex, {HistoryReadFilter filter = HistoryReadFilter.all}) async {
     List<GalleryHistoryV2Data> historys = await GalleryHistoryDao.selectByPageIndex(pageIndex, pageSize, filter: filter);
     return historys.map<GalleryHistoryModel>((h) => GalleryHistoryModel.fromJson(jsonDecode(h.jsonBody))).toList();
+  }
+
+  Future<({int pageCount, List<GalleryHistoryModel> galleries, Map<int, int> favoriteFolders})> getFilteredPage(
+    int pageIndex, {
+    required HistoryReadFilter filter,
+    required SearchConfig search,
+    required int? account,
+  }) {
+    return appDb.transaction(() async {
+      final count = await GalleryHistoryDao.selectTotalCount(filter: filter, search: search, account: account);
+      final pageCount = (count + pageSize - 1) ~/ pageSize;
+      final rows = await GalleryHistoryDao.selectByPageIndex(pageIndex, pageSize, filter: filter, search: search, account: account);
+      final folders = account == null || rows.isEmpty ? <int, int>{} : await GalleryHistoryDao.selectFavoriteFolders(account, rows.map((row) => row.gid));
+      return (
+        pageCount: pageCount,
+        galleries: rows.map((row) => GalleryHistoryModel.fromJson(jsonDecode(row.jsonBody))).toList(),
+        favoriteFolders: folders,
+      );
+    });
   }
 
   Future<List<GalleryHistoryV2Data>> getLatest10000RawHistory() async {

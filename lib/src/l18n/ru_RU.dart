@@ -3,6 +3,9 @@ import 'dart:core';
 class ru_RU {
   static Map<String, String> keys() {
     return {
+      'favoriteSortByTitle': 'Название галереи',
+      'includeFavoritedGalleries': 'Включать избранные галереи',
+      'syncHistoryFavorites': 'Обновить отметки избранного в истории',
       'favoriteAliasesHint': 'Оставьте поле пустым, чтобы использовать исходное название папки.',
       'historyFilterAll': 'Все',
       'historyFilterRead': 'Прочитанные',

@@ -25,10 +25,12 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
   Future<void> doAfterBeanReady() async {}
 
   /// Get read progress for a gallery with cache
-  Future<int> getReadProgress(int gid) async {
+  Future<int> getReadProgress(int gid) async => await getStoredReadProgress(gid) ?? 0;
+
+  Future<int?> getStoredReadProgress(int gid) async {
     // Return from cache if available
     if (_progressCache.containsKey(gid.toString())) {
-      return _progressCache[gid.toString()] ?? 0;
+      return _progressCache[gid.toString()];
     }
 
     // Read from storage
@@ -39,7 +41,7 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
 
     final progress = int.tryParse(data ?? '');
     _progressCache.putIfAbsent(gid.toString(), () => progress);
-    return _progressCache[gid.toString()] ?? 0;
+    return _progressCache[gid.toString()];
   }
 
   /// Delete read progress for a gallery and notify listeners

@@ -3,6 +3,9 @@ import 'dart:core';
 class pt_BR {
   static Map<String, String> keys() {
     return {
+      'favoriteSortByTitle': 'Título da galeria',
+      'includeFavoritedGalleries': 'Incluir galerias favoritas',
+      'syncHistoryFavorites': 'Atualizar favoritos no histórico',
       'favoriteAliasesHint': 'Deixe em branco para usar o nome original da pasta.',
       'historyFilterAll': 'Todos',
       'historyFilterRead': 'Lidos',

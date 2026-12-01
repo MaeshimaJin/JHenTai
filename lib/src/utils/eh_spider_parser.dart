@@ -66,9 +66,18 @@ class EHSpiderParser {
 
   /// [galleries, pageCount, prevPageIndex, nextPageIndex]
   static GalleryPageInfo galleryPage2GalleryPageInfo(Headers headers, dynamic data) {
-    String html = data as String;
-    Document document = parse(data);
+    return _galleryDocument2PageInfo(parse(data));
+  }
 
+  static GalleryPageInfo favoritePage2GalleryPageInfo(Headers headers, dynamic data) {
+    final document = parse(data);
+    if (document.querySelectorAll('.nosel > .fp').length < 10) {
+      throw const FormatException('Missing favorite folder list');
+    }
+    return _galleryDocument2PageInfo(document);
+  }
+
+  static GalleryPageInfo _galleryDocument2PageInfo(Document document) {
     if (document.querySelector('.itg.gltm') != null) {
       return _minimalGalleryPageDocument2GalleryPageInfo(document);
     }

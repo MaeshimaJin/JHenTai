@@ -21,6 +21,7 @@ import 'package:throttling/throttling.dart';
 import '../config/ui_config.dart';
 import '../consts/locale_consts.dart';
 import '../database/database.dart';
+import '../enum/history_read_filter.dart';
 import '../model/eh_raw_tag.dart';
 import '../network/eh_request.dart';
 import '../utils/eh_spider_parser.dart';
@@ -33,8 +34,9 @@ class EHSearchConfigDialog extends StatefulWidget {
   final EHSearchConfigDialogType type;
   final String? quickSearchName;
   final SearchConfig? searchConfig;
+  final HistoryReadFilter? historyReadFilter;
 
-  const EHSearchConfigDialog({Key? key, required this.type, this.quickSearchName, this.searchConfig}) : super(key: key);
+  const EHSearchConfigDialog({Key? key, required this.type, this.quickSearchName, this.searchConfig, this.historyReadFilter}) : super(key: key);
 
   @override
   _EHSearchConfigDialogState createState() => _EHSearchConfigDialogState();
@@ -43,6 +45,7 @@ class EHSearchConfigDialog extends StatefulWidget {
 class _EHSearchConfigDialogState extends State<EHSearchConfigDialog> {
   String? quickSearchName;
   late SearchConfig searchConfig;
+  late HistoryReadFilter? historyReadFilter = widget.historyReadFilter;
 
   final ScrollController _bodyScrollController = ScrollController();
   final ScrollController _suggestionScrollController = ScrollController();
@@ -146,15 +149,36 @@ class _EHSearchConfigDialogState extends State<EHSearchConfigDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _buildCategoryTags().marginOnly(top: 20),
-                _buildKeywordTextField().marginOnly(top: 12),
-                _buildLanguageSelector().marginOnly(top: 20),
+                if (historyReadFilter == null) ...[
+                  _buildKeywordTextField().marginOnly(top: 12),
+                  _buildLanguageSelector().marginOnly(top: 20),
+                ] else ...[
+                  CupertinoSlidingSegmentedControl<HistoryReadFilter>(
+                    groupValue: historyReadFilter,
+                    children: {for (final filter in HistoryReadFilter.values) filter: Text(filter.label.tr)},
+                    onValueChanged: (filter) {
+                      if (filter != null) {
+                        setState(() => historyReadFilter = filter);
+                      }
+                    },
+                  ).marginOnly(top: 12),
+                  SwitchListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('includeFavoritedGalleries'.tr, style: const TextStyle(fontSize: 15)),
+                    value: searchConfig.includeFavorited,
+                    onChanged: (value) => setState(() => searchConfig.includeFavorited = value),
+                  ),
+                ],
                 _buildSearchExpungedGalleriesSwitch(),
                 _buildOnlySearchGalleriesWithTorrentsSwitch(),
                 _buildPageRangeSelector(),
                 _buildRatingSelector(),
-                _buildDisableFilterForLanguageSwitch(),
-                _buildDisableFilterForUploaderSwitch(),
-                _buildDisableFilterForTagsSwitch(),
+                if (historyReadFilter == null) ...[
+                  _buildDisableFilterForLanguageSwitch(),
+                  _buildDisableFilterForUploaderSwitch(),
+                  _buildDisableFilterForTagsSwitch(),
+                ],
               ],
             ),
         ],
@@ -577,10 +601,11 @@ class _EHSearchConfigDialogState extends State<EHSearchConfigDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('pagesBetween'.tr, style: const TextStyle(fontSize: 15)),
-          GestureDetector(
-            child: const Icon(Icons.help, size: 15).marginOnly(left: 4),
-            onTap: () => toast('pageRangeSelectHint'.tr, isShort: false),
-          ),
+          if (historyReadFilter == null)
+            GestureDetector(
+              child: const Icon(Icons.help, size: 15).marginOnly(left: 4),
+              onTap: () => toast('pageRangeSelectHint'.tr, isShort: false),
+            ),
         ],
       ),
       trailing: SizedBox(
@@ -702,6 +727,9 @@ class _EHSearchConfigDialogState extends State<EHSearchConfigDialog> {
   void _resetAllConfig() {
     setState(() {
       searchConfig = SearchConfig(searchType: searchConfig.searchType);
+      if (historyReadFilter != null) {
+        historyReadFilter = HistoryReadFilter.all;
+      }
       suggestions.clear();
       isDoubleBackspace = false;
     });
@@ -826,7 +854,7 @@ class _EHSearchConfigDialogState extends State<EHSearchConfigDialog> {
 
   void checkAndBack() {
     if (widget.type == EHSearchConfigDialogType.filter) {
-      backRoute(result: {'searchConfig': searchConfig, 'quickSearchName': quickSearchName});
+      backRoute(result: {'searchConfig': searchConfig, 'quickSearchName': quickSearchName, 'historyReadFilter': historyReadFilter});
       return;
     }
 

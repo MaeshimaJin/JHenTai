@@ -59,6 +59,7 @@ import '../../model/gallery_metadata.dart';
 import '../../model/gallery_note.dart';
 import '../../model/search_config.dart';
 import '../../model/tag_set.dart';
+import '../../service/favorite_gallery_service.dart';
 import '../../service/history_service.dart';
 import '../../service/gallery_download/download_path_resolver.dart';
 import '../../service/gallery_download/gallery_download_service.dart';
@@ -419,6 +420,7 @@ class DetailsPageLogic extends GetxController with LoginRequiredMixin, Scroll2To
     if (!checkLogin()) {
       return;
     }
+    final favoriteAccount = userSetting.ipbMemberId.value!;
 
     if (state.favoriteState == LoadingState.loading) {
       return;
@@ -428,7 +430,8 @@ class DetailsPageLogic extends GetxController with LoginRequiredMixin, Scroll2To
       favoriteSetting.fetchDataFromEH();
     }
 
-    int? currentFavIndex = state.galleryDetails?.favoriteTagIndex ?? state.gallery?.favoriteTagIndex;
+    final details = state.galleryDetails;
+    final currentFavIndex = details == null ? state.gallery?.favoriteTagIndex : details.favoriteTagIndex;
 
     ({bool isDelete, int favIndex, String note, bool remember}) operation;
     if (useDefault && userSetting.defaultFavoriteIndex.value != null) {
@@ -545,6 +548,12 @@ class DetailsPageLogic extends GetxController with LoginRequiredMixin, Scroll2To
     }
 
     removeCache();
+
+    try {
+      await favoriteGalleryService.recordChange(favoriteAccount, state.galleryUrl.gid, operation.isDelete ? null : operation.favIndex);
+    } catch (error, stack) {
+      log.error('Save history favorite status failed', error, stack);
+    }
 
     state.favoriteState = LoadingState.idle;
     updateSafely([favoriteId]);

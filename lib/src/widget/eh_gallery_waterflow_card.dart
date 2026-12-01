@@ -17,11 +17,13 @@ import '../model/gallery.dart';
 import '../model/gallery_tag.dart';
 import 'eh_gallery_category_tag.dart';
 import 'eh_gallery_list_card_.dart';
+import 'eh_gallery_status.dart';
 import 'eh_image.dart';
 
 class EHGalleryWaterFlowCard extends StatelessWidget {
   final Gallery gallery;
   final bool downloaded;
+  final bool showReadingProgress;
   final ListMode listMode;
   final CardCallback handleTapCard;
   final CardContextMenuCallback? handleLongPressCard;
@@ -31,6 +33,7 @@ class EHGalleryWaterFlowCard extends StatelessWidget {
     Key? key,
     required this.gallery,
     required this.downloaded,
+    this.showReadingProgress = false,
     required this.listMode,
     required this.handleTapCard,
     this.handleLongPressCard,
@@ -79,6 +82,18 @@ class EHGalleryWaterFlowCard extends StatelessWidget {
     return Stack(
       children: [
         _buildCover(context),
+        if (showReadingProgress)
+          Positioned(
+            bottom: 4,
+            left: 4,
+            child: Material(
+              borderRadius: BorderRadius.circular(4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: _buildStatusIcons(),
+              ).paddingSymmetric(horizontal: 2),
+            ),
+          ),
         Positioned(bottom: 4, right: 4, child: _buildLanguageChip()),
       ],
     );
@@ -101,7 +116,7 @@ class EHGalleryWaterFlowCard extends StatelessWidget {
                 _buildRatingBar(context),
                 const Expanded(child: SizedBox()),
                 if (downloaded) _buildDownloadIcon().marginOnly(right: 2),
-                if (gallery.isFavorite) _buildFavoriteIcon().marginOnly(right: 2),
+                ..._buildStatusIcons(),
                 if (gallery.pageCount != null) _buildPageCount(),
               ],
             ),
@@ -125,7 +140,7 @@ class EHGalleryWaterFlowCard extends StatelessWidget {
                 _buildRatingBar(context),
                 const Expanded(child: SizedBox()),
                 if (downloaded) _buildDownloadIcon(),
-                if (gallery.isFavorite) _buildFavoriteIcon().marginOnly(left: 2),
+                ..._buildStatusIcons(),
                 _buildCategory().marginOnly(left: 4, right: 4),
                 if (gallery.language != null) _buildLanguage().marginOnly(right: 2),
                 if (gallery.pageCount != null) _buildPageCount(),
@@ -187,7 +202,10 @@ class EHGalleryWaterFlowCard extends StatelessWidget {
 
   Widget _buildDownloadIcon() => const Icon(Icons.download, size: 10);
 
-  Widget _buildFavoriteIcon() => Icon(Icons.favorite, size: 10, color: UIConfig.favoriteTagColor[gallery.favoriteTagIndex!]);
+  List<Widget> _buildStatusIcons() => [
+        if (showReadingProgress) EHGalleryReadingProgress(gallery: gallery),
+        if (gallery.isFavorite) EHGalleryFavoriteIcon(gallery: gallery, size: 10).marginOnly(right: 2),
+      ];
 
   Widget _buildPageCount() => Text(gallery.pageCount.toString() + 'P', style: const TextStyle(fontSize: 9));
 

@@ -85,6 +85,7 @@ GalleryHistoryModel galleryDetail2GalleryHistoryModel(GalleryDetail galleryDetai
     uploader: galleryDetail.uploader ?? '',
     publishTime: galleryDetail.publishTime,
     isExpunged: galleryDetail.isExpunged,
+    torrentCount: int.tryParse(galleryDetail.torrentCount),
     tags: galleryDetail.tags.values.flattened.map((tag) => '${tag.tagData.namespace}:${tag.tagData.key}').toList(),
   );
 }

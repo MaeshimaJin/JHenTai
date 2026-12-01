@@ -1004,8 +1004,9 @@ class DetailsPage extends StatelessWidget with Scroll2TopPageMixin {
       init: logic,
       builder: (_) {
         bool disabled = state.galleryDetails == null && state.gallery == null;
-        int? favoriteTagIndex = state.galleryDetails?.favoriteTagIndex ?? state.gallery?.favoriteTagIndex;
-        String? favoriteTagName = state.galleryDetails?.favoriteTagName ?? state.gallery?.favoriteTagName;
+        final details = state.galleryDetails;
+        final favoriteTagIndex = details == null ? state.gallery?.favoriteTagIndex : details.favoriteTagIndex;
+        final favoriteTagName = details == null ? state.gallery?.favoriteTagName : details.favoriteTagName;
 
         Widget label(String name) => Text(
               name,

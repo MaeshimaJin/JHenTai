@@ -40,6 +40,10 @@ class _EHFavoriteSortOrderDialogState extends State<EHFavoriteSortOrderDialog> {
               title: Text('publishedTime'.tr),
               value: FavoriteSortOrder.publishedTime,
             ),
+            RadioListTile(
+              title: Text('favoriteSortByTitle'.tr),
+              value: FavoriteSortOrder.title,
+            ),
           ],
         ),
       ),

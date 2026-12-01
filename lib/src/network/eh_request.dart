@@ -463,10 +463,15 @@ emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
   }
 
   Future<T> requestChangeFavoriteSortOrder<T>(FavoriteSortOrder sortOrder, {HtmlParser<T>? parser}) async {
+    final inlineSetting = switch (sortOrder) {
+      FavoriteSortOrder.favoritedTime => 'fs_f',
+      FavoriteSortOrder.publishedTime => 'fs_p',
+      FavoriteSortOrder.title => throw ArgumentError.value(sortOrder, 'sortOrder'),
+    };
     Response response = await _getWithErrorHandler(
       EHConsts.EFavorite,
       queryParameters: {
-        'inline_set': sortOrder == FavoriteSortOrder.publishedTime ? 'fs_p' : 'fs_f',
+        'inline_set': inlineSetting,
       },
     );
 

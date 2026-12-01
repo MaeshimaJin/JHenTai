@@ -38,6 +38,8 @@ abstract class BasePage<L extends BasePageLogic, S extends BasePageState> extend
 
   S get state;
 
+  bool get showGridReadingProgress => false;
+
   @override
   Scroll2TopLogicMixin get scroll2TopLogic => logic;
 
@@ -173,6 +175,7 @@ abstract class BasePage<L extends BasePageLogic, S extends BasePageState> extend
         handleLongPressCard: (gallery, position) => logic.handleLongPressCard(context, gallery, position: position),
         handleSecondaryTapCard: (gallery, position) => logic.handleSecondaryTapCard(context, gallery, position: position),
         handleLoadMore: logic.loadMore,
+        showGridReadingProgress: showGridReadingProgress,
       ),
     );
   }

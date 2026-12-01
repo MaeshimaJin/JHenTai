@@ -42,8 +42,8 @@ class FavoritePage extends BasePage {
           }
         },
       ),
-      if (state.galleries.isNotEmpty) IconButton(icon: Icon(Icons.send, size: 20), onPressed: logic.handleTapJumpButton),
-      if (state.galleries.isNotEmpty) IconButton(icon: const Icon(Icons.sort), onPressed: logic.handleChangeSortOrder),
+      if (!logic.showingTitleOrder && state.galleries.isNotEmpty) IconButton(icon: const Icon(Icons.send, size: 20), onPressed: logic.handleTapJumpButton),
+      IconButton(tooltip: 'orderBy'.tr, icon: const Icon(Icons.sort), onPressed: logic.handleChangeSortOrder),
       IconButton(icon: const Icon(Icons.filter_alt_outlined, size: 28), onPressed: logic.handleTapFilterButton),
     ];
   }

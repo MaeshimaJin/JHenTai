@@ -58,6 +58,7 @@ enum ConfigEnum {
   /// cache
   isSpreadPage('isSpreadPage'),
   galleryImageHash('galleryImageHash'),
+  historyFavoriteStatus('historyFavoriteStatus'),
   ;
 
   final String key;
