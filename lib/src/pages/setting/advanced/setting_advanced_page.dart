@@ -381,7 +381,7 @@ class _SettingAdvancedPageState extends State<SettingAdvancedPage> {
   Future<void> _exportData(BuildContext context) async {
     List<CloudConfigTypeEnum>? result = await showDialog(
       context: context,
-      builder: (_) => EHConfigTypeSelectDialog(title: 'selectExportItems'.tr),
+      builder: (_) => EHConfigTypeSelectDialog(title: 'selectExportItems'.tr, localBackup: true),
     );
     if (result?.isEmpty ?? true) {
       return;

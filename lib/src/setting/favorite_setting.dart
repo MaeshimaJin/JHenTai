@@ -11,6 +11,7 @@ import 'package:retry/retry.dart';
 
 import '../exception/eh_site_exception.dart';
 import '../service/jh_service.dart';
+import 'history_and_favorite_setting.dart';
 import '../utils/eh_spider_parser.dart';
 
 FavoriteSetting favoriteSetting = FavoriteSetting();
@@ -32,6 +33,9 @@ class FavoriteSetting with JHLifeCircleBeanWithConfigStorage implements JHLifeCi
   List<int> favoriteCounts = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
 
   bool get inited => favoriteTagNames[0] != 'Favorite 0' || favoriteCounts[0] != -1;
+
+  String displayName(int index, {String? siteName}) =>
+      historyAndFavoriteSetting.favoriteAliases[index.toString()] ?? siteName ?? favoriteTagNames[index];
 
   @override
   List<JHLifeCircleBean> get initDependencies => super.initDependencies..add(userSetting);

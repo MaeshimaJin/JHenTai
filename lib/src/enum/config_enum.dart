@@ -9,6 +9,7 @@ enum ConfigEnum {
 
   /// settings
   favoriteSetting('favoriteSetting'),
+  historyAndFavoriteSetting('historyAndFavoriteSetting'),
   advancedSetting('advancedSetting'),
   downloadSetting('downloadSetting'),
   EHSetting('EHSetting'),

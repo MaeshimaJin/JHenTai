@@ -7,24 +7,27 @@ import '../utils/route_util.dart';
 
 class EHConfigTypeSelectDialog extends StatefulWidget {
   final String title;
+  final bool localBackup;
 
-  const EHConfigTypeSelectDialog({super.key, required this.title});
+  const EHConfigTypeSelectDialog({super.key, required this.title, this.localBackup = false});
 
   @override
   State<EHConfigTypeSelectDialog> createState() => _EHConfigTypeSelectDialogState();
 }
 
 class _EHConfigTypeSelectDialogState extends State<EHConfigTypeSelectDialog> {
-  List<CloudConfigTypeEnum> selected = [...CloudConfigTypeEnum.values];
+  late final items = CloudConfigTypeEnum.values.where((type) => widget.localBackup || type != CloudConfigTypeEnum.historyAndFavorites).toList();
+  late final selected = [...items];
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(widget.title),
+      scrollable: true,
       contentPadding: const EdgeInsets.only(top: 24, left: 24, right: 24),
       content: Column(
         mainAxisSize: MainAxisSize.min,
-        children: CloudConfigTypeEnum.values
+        children: items
             .map((e) => CheckboxListTile(
                   title: Text(e.name.tr),
                   value: selected.contains(e),

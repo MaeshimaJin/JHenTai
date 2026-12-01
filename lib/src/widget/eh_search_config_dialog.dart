@@ -136,7 +136,7 @@ class _EHSearchConfigDialogState extends State<EHSearchConfigDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildFavoriteTags().marginOnly(top: 20),
+                Obx(_buildFavoriteTags).marginOnly(top: 20),
                 _buildKeywordTextField().marginOnly(top: 20),
                 _buildFavoriteHint().marginOnly(top: 8),
               ],
@@ -196,7 +196,7 @@ class _EHSearchConfigDialogState extends State<EHSearchConfigDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _buildTag(
-                    category: favoriteSetting.favoriteTagNames[tagIndex],
+                    category: favoriteSetting.displayName(tagIndex),
                     enabled: (searchConfig.searchFavoriteCategoryIndex ?? tagIndex) == tagIndex,
                     color: UIConfig.favoriteTagColor[tagIndex],
                     onTap: () => setState(() {
@@ -208,7 +208,7 @@ class _EHSearchConfigDialogState extends State<EHSearchConfigDialog> {
                     }),
                   ),
                   _buildTag(
-                    category: favoriteSetting.favoriteTagNames[tagIndex + 1],
+                    category: favoriteSetting.displayName(tagIndex + 1),
                     enabled: (searchConfig.searchFavoriteCategoryIndex ?? tagIndex + 1) == tagIndex + 1,
                     color: UIConfig.favoriteTagColor[tagIndex + 1],
                     onTap: () {

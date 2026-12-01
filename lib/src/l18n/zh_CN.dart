@@ -3,6 +3,12 @@ import 'dart:core';
 class zh_CN {
   static Map<String, String> keys() {
     return {
+      'favoriteAliasesHint': '留空即可使用收藏夹原名。',
+      'historyFilterAll': '全部',
+      'historyFilterRead': '已阅读',
+      'historyFilterUnread': '未阅读',
+      'favoriteAliases': '收藏夹别名',
+      'historyFilterAndFavoriteAliases': '历史筛选与收藏夹别名',
       /// common
       'yes': '是',
       'no': '否',

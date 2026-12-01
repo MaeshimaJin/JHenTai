@@ -12,8 +12,9 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
   @override
   List<JHLifeCircleBean> get initDependencies => super.initDependencies..addAll([localConfigService]);
 
-  /// Cache for read progress: gid -> readIndex
-  final Map<String, int> _progressCache = {};
+  /// A missing record and a saved first page both resume at zero, but only the latter is read.
+  final Map<String, int?> _progressCache = {};
+  final readStatusRevision = 0.obs;
 
   @override
   Future<void> doInitBean() async {
@@ -27,7 +28,7 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
   Future<int> getReadProgress(int gid) async {
     // Return from cache if available
     if (_progressCache.containsKey(gid.toString())) {
-      return _progressCache[gid.toString()]!;
+      return _progressCache[gid.toString()] ?? 0;
     }
 
     // Read from storage
@@ -36,29 +37,41 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
       subConfigKey: gid.toString(),
     );
 
-    final progress = int.tryParse(data ?? '') ?? 0;
-    _progressCache[gid.toString()] = progress;
-    return progress;
+    final progress = int.tryParse(data ?? '');
+    _progressCache.putIfAbsent(gid.toString(), () => progress);
+    return _progressCache[gid.toString()] ?? 0;
   }
 
   /// Delete read progress for a gallery and notify listeners
   Future<void> deleteReadProgress(String recordKey) async {
-    _progressCache.remove(recordKey);
     await localConfigService.delete(
       configKey: ConfigEnum.readIndexRecord,
       subConfigKey: recordKey,
     );
+    _progressCache[recordKey] = null;
     updateSafely(['$readProgressUpdateId::$recordKey']);
+    readStatusRevision.value++;
   }
 
   /// Update read progress and notify listeners
   Future<void> updateReadProgress(String recordKey, int index) async {
-    _progressCache[recordKey] = index;
+    final firstRecord = _progressCache[recordKey] == null;
     await localConfigService.write(
       configKey: ConfigEnum.readIndexRecord,
       subConfigKey: recordKey,
       value: index.toString(),
     );
+    _progressCache[recordKey] = index;
     updateSafely(['$readProgressUpdateId::$recordKey']);
+    if (firstRecord) {
+      readStatusRevision.value++;
+    }
+  }
+
+  void invalidateAfterImport() {
+    final ids = _progressCache.keys.map((key) => '$readProgressUpdateId::$key').toList();
+    _progressCache.clear();
+    updateSafely(ids);
+    readStatusRevision.value++;
   }
 }

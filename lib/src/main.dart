@@ -41,6 +41,7 @@ import 'package:jhentai/src/setting/archive_bot_setting.dart';
 import 'package:jhentai/src/setting/download_setting.dart';
 import 'package:jhentai/src/setting/eh_setting.dart';
 import 'package:jhentai/src/setting/favorite_setting.dart';
+import 'package:jhentai/src/setting/history_and_favorite_setting.dart';
 import 'package:jhentai/src/setting/keyboard_shortcut_setting.dart';
 import 'package:jhentai/src/setting/mouse_setting.dart';
 import 'package:jhentai/src/setting/my_tags_setting.dart';
@@ -89,6 +90,7 @@ List<JHLifeCircleBean> lifeCircleBeans = [
   archiveBotSetting,
   ehSetting,
   favoriteSetting,
+  historyAndFavoriteSetting,
   mouseSetting,
   myTagsSetting,
   networkSetting,

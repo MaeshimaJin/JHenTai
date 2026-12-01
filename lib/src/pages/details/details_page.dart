@@ -33,6 +33,7 @@ import '../../database/database.dart';
 import '../../mixin/scroll_to_top_logic_mixin.dart';
 import '../../mixin/scroll_to_top_state_mixin.dart';
 import '../../service/gallery_download/gallery_download_service.dart';
+import '../../setting/favorite_setting.dart';
 import '../../setting/preference_setting.dart';
 import '../../setting/style_setting.dart';
 import '../../utils/date_util.dart';
@@ -1006,6 +1007,17 @@ class DetailsPage extends StatelessWidget with Scroll2TopPageMixin {
         int? favoriteTagIndex = state.galleryDetails?.favoriteTagIndex ?? state.gallery?.favoriteTagIndex;
         String? favoriteTagName = state.galleryDetails?.favoriteTagName ?? state.gallery?.favoriteTagName;
 
+        Widget label(String name) => Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: UIConfig.detailsPageActionTextSize,
+                color: disabled ? UIConfig.detailsPageActionDisabledIconColor(context) : UIConfig.detailsPageActionTextColor(context),
+                height: 1,
+              ),
+            );
+
         return LoadingStateIndicator(
           loadingState: state.favoriteState,
           idleWidgetBuilder: () => IconTextButton(
@@ -1018,16 +1030,9 @@ class DetailsPage extends StatelessWidget with Scroll2TopPageMixin {
                       ? UIConfig.favoriteTagColor[favoriteTagIndex]
                       : UIConfig.detailsPageActionIconColor(context),
             ),
-            text: Text(
-              favoriteTagName ?? 'favorite'.tr,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: UIConfig.detailsPageActionTextSize,
-                color: disabled ? UIConfig.detailsPageActionDisabledIconColor(context) : UIConfig.detailsPageActionTextColor(context),
-                height: 1,
-              ),
-            ),
+            text: favoriteTagIndex == null
+                ? label(favoriteTagName ?? 'favorite'.tr)
+                : Obx(() => label(favoriteSetting.displayName(favoriteTagIndex, siteName: favoriteTagName))),
             onPressed: disabled ? null : () => logic.handleTapFavorite(useDefault: preferenceSetting.enableDefaultFavorite.isTrue),
             onLongPress: disabled || preferenceSetting.enableDefaultFavorite.isFalse ? null : () => logic.handleTapFavorite(useDefault: false),
             onSecondaryTap: disabled || preferenceSetting.enableDefaultFavorite.isFalse ? null : () => logic.handleTapFavorite(useDefault: false),

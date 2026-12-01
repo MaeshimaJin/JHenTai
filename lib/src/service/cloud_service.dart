@@ -9,10 +9,12 @@ import 'package:jhentai/src/service/quick_search_service.dart';
 import 'package:jhentai/src/service/search_history_service.dart';
 
 import '../database/database.dart';
+import '../setting/history_and_favorite_setting.dart';
 import 'history_service.dart';
 import 'jh_service.dart';
 import 'local_block_rule_service.dart';
 import 'log.dart';
+import 'read_progress_service.dart';
 
 CloudConfigService cloudConfigService = CloudConfigService();
 
@@ -23,6 +25,7 @@ class CloudConfigService with JHLifeCircleBeanErrorCatch implements JHLifeCircle
     CloudConfigTypeEnum.searchHistory: '1.0.0',
     CloudConfigTypeEnum.blockRules: '1.0.0',
     CloudConfigTypeEnum.history: '1.0.0',
+    CloudConfigTypeEnum.historyAndFavorites: '1.0.0',
   };
 
   static const int localConfigId = -1;
@@ -50,6 +53,7 @@ class CloudConfigService with JHLifeCircleBeanErrorCatch implements JHLifeCircle
                   utime: Value(e.utime),
                 ))
             .toList());
+        readProgressService.invalidateAfterImport();
         break;
       case CloudConfigTypeEnum.quickSearch:
         await localConfigService.write(configKey: ConfigEnum.quickSearch, value: config.config);
@@ -79,6 +83,10 @@ class CloudConfigService with JHLifeCircleBeanErrorCatch implements JHLifeCircle
         List list = await isolateService.jsonDecodeAsync(config.config);
         List<GalleryHistoryV2Data> histories = list.map((e) => GalleryHistoryV2Data.fromJson(e)).toList();
         await historyService.batchRecord(histories);
+        break;
+      case CloudConfigTypeEnum.historyAndFavorites:
+        historyAndFavoriteSetting.applyBeanConfig(config.config);
+        await historyAndFavoriteSetting.saveBeanConfig();
         break;
     }
   }
@@ -114,6 +122,9 @@ class CloudConfigService with JHLifeCircleBeanErrorCatch implements JHLifeCircle
       case CloudConfigTypeEnum.history:
         List<GalleryHistoryV2Data> histories = await historyService.getLatest10000RawHistory();
         configValue = await isolateService.jsonEncodeAsync(histories);
+        break;
+      case CloudConfigTypeEnum.historyAndFavorites:
+        configValue = historyAndFavoriteSetting.toConfigString();
         break;
     }
 

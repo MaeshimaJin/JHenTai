@@ -3,6 +3,12 @@ import 'dart:core';
 class pt_BR {
   static Map<String, String> keys() {
     return {
+      'favoriteAliasesHint': 'Deixe em branco para usar o nome original da pasta.',
+      'historyFilterAll': 'Todos',
+      'historyFilterRead': 'Lidos',
+      'historyFilterUnread': 'Não lidos',
+      'favoriteAliases': 'Apelidos das pastas de favoritos',
+      'historyFilterAndFavoriteAliases': 'Filtro do histórico e apelidos das pastas de favoritos',
       /// common
       'yes': 'Sim',
       'no': 'Não',

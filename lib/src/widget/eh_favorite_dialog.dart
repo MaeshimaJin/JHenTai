@@ -83,8 +83,10 @@ class _EHFavoriteDialogState extends State<EHFavoriteDialog> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                         selected: selectedIndex == index,
                         selectedTileColor: UIConfig.favoriteDialogTileColor(context),
-                        leading: Text(
-                          tagName,
+                        title: Text(
+                          favoriteSetting.displayName(index, siteName: tagName),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: UIConfig.favoriteDialogLeadingTextSize),
                         ),
                         trailing: Text(

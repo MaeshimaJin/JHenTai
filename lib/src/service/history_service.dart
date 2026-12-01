@@ -1,9 +1,12 @@
 import 'dart:convert';
 
+import 'package:get/get.dart';
 import 'package:jhentai/src/database/dao/gallery_history_dao.dart';
 import 'package:jhentai/src/database/database.dart';
+import 'package:jhentai/src/enum/history_read_filter.dart';
 import 'package:jhentai/src/extension/list_extension.dart';
 import 'package:jhentai/src/model/gallery_history_model.dart';
+
 import 'jh_service.dart';
 import 'log.dart';
 
@@ -13,6 +16,7 @@ class HistoryService with JHLifeCircleBeanErrorCatch implements JHLifeCircleBean
   static const String historyUpdateId = 'historyUpdateId';
 
   static const int pageSize = 100;
+  final restoreRevision = 0.obs;
 
   @override
   Future<void> doInitBean() async {}
@@ -20,13 +24,13 @@ class HistoryService with JHLifeCircleBeanErrorCatch implements JHLifeCircleBean
   @override
   Future<void> doAfterBeanReady() async {}
 
-  Future<int> getPageCount() async {
-    int totalCount = await GalleryHistoryDao.selectTotalCount();
+  Future<int> getPageCount({HistoryReadFilter filter = HistoryReadFilter.all}) async {
+    int totalCount = await GalleryHistoryDao.selectTotalCount(filter: filter);
     return totalCount == 0 ? 0 : (totalCount - 1) ~/ pageSize + 1;
   }
 
-  Future<List<GalleryHistoryModel>> getByPageIndex(int pageIndex) async {
-    List<GalleryHistoryV2Data> historys = await GalleryHistoryDao.selectByPageIndex(pageIndex, pageSize);
+  Future<List<GalleryHistoryModel>> getByPageIndex(int pageIndex, {HistoryReadFilter filter = HistoryReadFilter.all}) async {
+    List<GalleryHistoryV2Data> historys = await GalleryHistoryDao.selectByPageIndex(pageIndex, pageSize, filter: filter);
     return historys.map<GalleryHistoryModel>((h) => GalleryHistoryModel.fromJson(jsonDecode(h.jsonBody))).toList();
   }
 
@@ -58,6 +62,7 @@ class HistoryService with JHLifeCircleBeanErrorCatch implements JHLifeCircleBean
         await GalleryHistoryDao.batchReplaceHistory(partition);
         await Future.delayed(const Duration(milliseconds: 200));
       }
+      restoreRevision.value++;
     } on Exception catch (e) {
       log.error('Record history failed!', e);
     }

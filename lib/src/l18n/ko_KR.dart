@@ -3,6 +3,12 @@ import 'dart:core';
 class ko_KR {
   static Map<String, String> keys() {
     return {
+      'favoriteAliasesHint': '원래 폴더 이름을 사용하려면 비워 두세요.',
+      'historyFilterAll': '전체',
+      'historyFilterRead': '읽음',
+      'historyFilterUnread': '읽지 않음',
+      'favoriteAliases': '즐겨찾기 폴더 별칭',
+      'historyFilterAndFavoriteAliases': '기록 필터 및 즐겨찾기 폴더 별칭',
       /// common
       'yes': '예',
       'no': '아니요',

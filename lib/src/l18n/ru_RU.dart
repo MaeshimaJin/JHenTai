@@ -3,6 +3,12 @@ import 'dart:core';
 class ru_RU {
   static Map<String, String> keys() {
     return {
+      'favoriteAliasesHint': 'Оставьте поле пустым, чтобы использовать исходное название папки.',
+      'historyFilterAll': 'Все',
+      'historyFilterRead': 'Прочитанные',
+      'historyFilterUnread': 'Непрочитанные',
+      'favoriteAliases': 'Псевдонимы папок избранного',
+      'historyFilterAndFavoriteAliases': 'Фильтр истории и псевдонимы папок избранного',
       /// common
       'yes': 'Да',
       'no': 'Нет',

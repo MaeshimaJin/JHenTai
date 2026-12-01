@@ -3,6 +3,12 @@ import 'dart:core';
 class en_US {
   static Map<String, String> keys() {
     return {
+      'favoriteAliasesHint': 'Leave a field blank to use the original folder name.',
+      'historyFilterAll': 'All',
+      'historyFilterRead': 'Read',
+      'historyFilterUnread': 'Unread',
+      'favoriteAliases': 'Favorite folder aliases',
+      'historyFilterAndFavoriteAliases': 'History filter and favorite folder aliases',
       /// common
       'yes': 'Yes',
       'no': 'No',
