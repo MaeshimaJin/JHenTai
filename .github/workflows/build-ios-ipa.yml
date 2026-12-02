@@ -1,0 +1,36 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches:
+      - codex/history-read-filter-favorite-aliases
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.44.8'
+
+      - name: Build and package IPA
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign -t lib/src/main.dart
+          version=$(sed -n 's/^version: //p' pubspec.yaml)
+          mkdir -p build/ipa/Payload
+          ditto build/ios/iphoneos/Runner.app build/ipa/Payload/Runner.app
+          cd build/ipa
+          zip -qry "JHenTai_${version}.ipa" Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-iOS
+          path: build/ipa/*.ipa
+          if-no-files-found: error
