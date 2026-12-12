@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:flutter/foundation.dart';
 import 'package:jhentai/src/model/gallery_image.dart';
 import 'package:jhentai/src/model/gallery_tag.dart';
 import 'package:jhentai/src/model/gallery_url.dart';
@@ -19,8 +20,12 @@ class Gallery {
   bool hasRated;
 
   /// unavailable when in ranklist page
-  int? favoriteTagIndex;
-  String? favoriteTagName;
+  final ValueNotifier<({int? index, String? name})> _favorite;
+  ValueListenable<({int? index, String? name})> get favorite => _favorite;
+  int? get favoriteTagIndex => _favorite.value.index;
+  String? get favoriteTagName => _favorite.value.name;
+
+  void setFavorite(int? index, String? name) => _favorite.value = (index: index, name: name);
 
   /// null when in Minimal mode
   String? language;
@@ -48,15 +53,15 @@ class Gallery {
     this.pageCount,
     required this.rating,
     required this.hasRated,
-    this.favoriteTagIndex,
-    this.favoriteTagName,
+    int? favoriteTagIndex,
+    String? favoriteTagName,
     this.language,
     this.uploader,
     required this.publishTime,
     required this.isExpunged,
     required this.tags,
     this.blockedByLocalRules = false,
-  });
+  }) : _favorite = ValueNotifier((index: favoriteTagIndex, name: favoriteTagName));
 
   Map<String, dynamic> toJson() {
     return {

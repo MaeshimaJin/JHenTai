@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:clipboard/clipboard.dart';
-import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -57,14 +56,12 @@ import '../../model/gallery_detail.dart';
 import '../../model/gallery_image.dart';
 import '../../model/gallery_metadata.dart';
 import '../../model/gallery_note.dart';
-import '../../model/search_config.dart';
 import '../../model/tag_set.dart';
 import '../../service/favorite_gallery_service.dart';
 import '../../service/history_service.dart';
 import '../../service/gallery_download/download_path_resolver.dart';
 import '../../service/gallery_download/gallery_download_service.dart';
 import '../../service/local_block_rule_service.dart';
-import '../../service/storage_service.dart';
 import '../../setting/eh_setting.dart';
 import '../../setting/read_setting.dart';
 import '../../setting/site_setting.dart';
@@ -510,9 +507,7 @@ class DetailsPageLogic extends GetxController with LoginRequiredMixin, Scroll2To
       if (operation.isDelete) {
         await ehRequest.requestRemoveFavorite(state.galleryUrl.gid, state.galleryUrl.token);
         favoriteSetting.decrementFavByIndex(operation.favIndex);
-        state.gallery
-          ?..favoriteTagIndex = null
-          ..favoriteTagName = null;
+        state.gallery?.setFavorite(null, null);
         state.galleryDetails
           ?..favoriteTagIndex = null
           ..favoriteTagName = null;
@@ -520,9 +515,7 @@ class DetailsPageLogic extends GetxController with LoginRequiredMixin, Scroll2To
         await ehRequest.requestAddFavorite(state.galleryUrl.gid, state.galleryUrl.token, operation.favIndex, operation.note);
         favoriteSetting.incrementFavByIndex(operation.favIndex);
         favoriteSetting.decrementFavByIndex(currentFavIndex);
-        state.gallery
-          ?..favoriteTagIndex = operation.favIndex
-          ..favoriteTagName = favoriteSetting.favoriteTagNames[operation.favIndex];
+        state.gallery?.setFavorite(operation.favIndex, favoriteSetting.favoriteTagNames[operation.favIndex]);
         state.galleryDetails
           ?..favoriteTagIndex = operation.favIndex
           ..favoriteTagName = favoriteSetting.favoriteTagNames[operation.favIndex];

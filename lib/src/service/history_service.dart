@@ -13,6 +13,27 @@ import 'log.dart';
 
 HistoryService historyService = HistoryService();
 
+/// Freeze only membership and order. Re-reading a gallery changes its timestamp
+/// and can also remove it from a filter, which would shift live SQL offsets.
+class HistoryPages {
+  final List<int> _ids;
+  final int? account;
+
+  HistoryPages._(this._ids, this.account);
+
+  int get pageCount => (_ids.length + HistoryService.pageSize - 1) ~/ HistoryService.pageSize;
+
+  Future<({List<GalleryHistoryModel> galleries, Map<int, int> favoriteFolders})> getPage(int pageIndex) async {
+    final ids = _ids.skip(pageIndex * HistoryService.pageSize).take(HistoryService.pageSize).toList();
+    final rows = await GalleryHistoryDao.selectByIds(ids);
+    final folders = account == null || ids.isEmpty ? <int, int>{} : await GalleryHistoryDao.selectFavoriteFolders(account!, ids);
+    return (
+      galleries: rows.map((row) => GalleryHistoryModel.fromJson(jsonDecode(row.jsonBody))).toList(),
+      favoriteFolders: folders,
+    );
+  }
+}
+
 class HistoryService with JHLifeCircleBeanErrorCatch implements JHLifeCircleBean {
   static const String historyUpdateId = 'historyUpdateId';
 
@@ -35,23 +56,12 @@ class HistoryService with JHLifeCircleBeanErrorCatch implements JHLifeCircleBean
     return historys.map<GalleryHistoryModel>((h) => GalleryHistoryModel.fromJson(jsonDecode(h.jsonBody))).toList();
   }
 
-  Future<({int pageCount, List<GalleryHistoryModel> galleries, Map<int, int> favoriteFolders})> getFilteredPage(
-    int pageIndex, {
+  Future<HistoryPages> getFilteredPages({
     required HistoryReadFilter filter,
     required SearchConfig search,
     required int? account,
-  }) {
-    return appDb.transaction(() async {
-      final count = await GalleryHistoryDao.selectTotalCount(filter: filter, search: search, account: account);
-      final pageCount = (count + pageSize - 1) ~/ pageSize;
-      final rows = await GalleryHistoryDao.selectByPageIndex(pageIndex, pageSize, filter: filter, search: search, account: account);
-      final folders = account == null || rows.isEmpty ? <int, int>{} : await GalleryHistoryDao.selectFavoriteFolders(account, rows.map((row) => row.gid));
-      return (
-        pageCount: pageCount,
-        galleries: rows.map((row) => GalleryHistoryModel.fromJson(jsonDecode(row.jsonBody))).toList(),
-        favoriteFolders: folders,
-      );
-    });
+  }) async {
+    return HistoryPages._(await GalleryHistoryDao.selectFilteredIds(filter, search, account), account);
   }
 
   Future<List<GalleryHistoryV2Data>> getLatest10000RawHistory() async {

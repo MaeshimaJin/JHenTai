@@ -14,7 +14,7 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
 
   /// A missing record and a saved first page both resume at zero, but only the latter is read.
   final Map<String, int?> _progressCache = {};
-  final readStatusRevision = 0.obs;
+  final restoreRevision = 0.obs;
 
   @override
   Future<void> doInitBean() async {
@@ -52,12 +52,10 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
     );
     _progressCache[recordKey] = null;
     updateSafely(['$readProgressUpdateId::$recordKey']);
-    readStatusRevision.value++;
   }
 
   /// Update read progress and notify listeners
   Future<void> updateReadProgress(String recordKey, int index) async {
-    final firstRecord = _progressCache[recordKey] == null;
     await localConfigService.write(
       configKey: ConfigEnum.readIndexRecord,
       subConfigKey: recordKey,
@@ -65,15 +63,12 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
     );
     _progressCache[recordKey] = index;
     updateSafely(['$readProgressUpdateId::$recordKey']);
-    if (firstRecord) {
-      readStatusRevision.value++;
-    }
   }
 
   void invalidateAfterImport() {
     final ids = _progressCache.keys.map((key) => '$readProgressUpdateId::$key').toList();
     _progressCache.clear();
     updateSafely(ids);
-    readStatusRevision.value++;
+    restoreRevision.value++;
   }
 }

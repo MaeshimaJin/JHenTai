@@ -52,6 +52,22 @@ class GalleryHistoryDao {
         .get();
   }
 
+  static Future<List<int>> selectFilteredIds(HistoryReadFilter filter, SearchConfig search, int? account) {
+    final history = appDb.galleryHistoryV2;
+    return (appDb.selectOnly(history)
+          ..addColumns([history.gid])
+          ..where(_matchesFilters(history, filter, search, account))
+          ..orderBy([OrderingTerm.desc(history.lastReadTime), OrderingTerm.desc(history.gid)]))
+        .map((row) => row.read(history.gid)!)
+        .get();
+  }
+
+  static Future<List<GalleryHistoryV2Data>> selectByIds(List<int> ids) async {
+    final rows = await (appDb.select(appDb.galleryHistoryV2)..where((row) => row.gid.isIn(ids))).get();
+    final byId = {for (final row in rows) row.gid: row};
+    return ids.map((id) => byId[id]).whereType<GalleryHistoryV2Data>().toList();
+  }
+
   static Future<List<GalleryHistoryV2Data>> selectByPageIndex(
     int pageIndex,
     int pageSize, {

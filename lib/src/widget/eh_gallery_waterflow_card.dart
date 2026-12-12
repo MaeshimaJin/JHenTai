@@ -204,7 +204,7 @@ class EHGalleryWaterFlowCard extends StatelessWidget {
 
   List<Widget> _buildStatusIcons() => [
         if (showReadingProgress) EHGalleryReadingProgress(gallery: gallery),
-        if (gallery.isFavorite) EHGalleryFavoriteIcon(gallery: gallery, size: 10).marginOnly(right: 2),
+        EHGalleryFavoriteIcon(gallery: gallery, size: 10, right: 2),
       ];
 
   Widget _buildPageCount() => Text(gallery.pageCount.toString() + 'P', style: const TextStyle(fontSize: 9));

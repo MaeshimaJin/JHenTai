@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
-import 'package:get/get.dart';
 
 import '../database/database.dart';
 import '../enum/config_enum.dart';
@@ -13,9 +14,12 @@ import 'local_config_service.dart' show localConfigService;
 
 final favoriteGalleryService = FavoriteGalleryService();
 
+typedef FavoriteChange = ({int account, Map<int, int?> folders, bool replaceAll});
+
 class FavoriteGalleryService {
   static const unknownFolder = -1;
-  final revision = 0.obs;
+  final _changes = StreamController<FavoriteChange>.broadcast();
+  Stream<FavoriteChange> get changes => _changes.stream;
   final _changesDuringSync = <int, Map<int, int?>>{};
 
   static String storageKey(int account, int gid) => '$account:$gid';
@@ -99,7 +103,7 @@ class FavoriteGalleryService {
           );
         });
       });
-      revision.value++;
+      _changes.add((account: account, folders: folders, replaceAll: true));
     } finally {
       _changesDuringSync.remove(account);
     }
@@ -113,6 +117,6 @@ class FavoriteGalleryService {
     } else {
       await localConfigService.write(configKey: ConfigEnum.historyFavoriteStatus, subConfigKey: key, value: folder.toString());
     }
-    revision.value++;
+    _changes.add((account: account, folders: {gid: folder}, replaceAll: false));
   }
 }

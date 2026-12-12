@@ -21,6 +21,10 @@ import '../base/old_base_page_logic.dart';
 import 'history_page_state.dart';
 
 class HistoryPageLogic extends OldBasePageLogic {
+  HistoryPageLogic({FavoriteGalleryService? favorites}) : _favorites = favorites ?? favoriteGalleryService;
+
+  final FavoriteGalleryService _favorites;
+
   @override
   final HistoryPageState state = HistoryPageState();
 
@@ -28,22 +32,24 @@ class HistoryPageLogic extends OldBasePageLogic {
   bool get useSearchConfig => false;
 
   final List<Worker> _workers = [];
+  StreamSubscription<FavoriteChange>? _favoriteChanges;
+  HistoryPages? _pages;
   Future<void>? _pageLoad;
   bool _refreshPending = false;
   final syncingFavorites = false.obs;
 
   @override
   Future<void> onInit() async {
+    _favoriteChanges = _favorites.changes.listen(_updateFavoriteIcons);
     _workers.addAll([
       ever(historyAndFavoriteSetting.readFilter, (_) => _requestRefresh()),
       ever(historyAndFavoriteSetting.historySearch, (_) => _requestRefresh()),
       ever(historyService.restoreRevision, (_) => _requestRefresh()),
-      ever(favoriteGalleryService.revision, (_) => _requestRefresh()),
       ever(userSetting.ipbMemberId, (_) {
         _requestRefresh();
         unawaited(syncFavorites());
       }),
-      ever(readProgressService.readStatusRevision, (_) {
+      ever(readProgressService.restoreRevision, (_) {
         if (historyAndFavoriteSetting.readFilter.value != HistoryReadFilter.all) {
           _requestRefresh();
         }
@@ -55,6 +61,7 @@ class HistoryPageLogic extends OldBasePageLogic {
 
   @override
   void onClose() {
+    _favoriteChanges?.cancel();
     for (final worker in _workers) {
       worker.dispose();
     }
@@ -81,10 +88,18 @@ class HistoryPageLogic extends OldBasePageLogic {
   }
 
   @override
-  Future<void> handleRefresh({String? updateId}) => _loadPage(() => super.handleRefresh(updateId: updateId));
+  Future<void> handleRefresh({String? updateId}) => _loadPage(() {
+        _pages = null;
+        return super.handleRefresh(updateId: updateId);
+      });
 
   @override
-  Future<void> loadMore({bool checkLoadingState = true}) => _loadPage(() => super.loadMore(checkLoadingState: checkLoadingState));
+  Future<void> loadMore({bool checkLoadingState = true}) => _loadPage(() {
+        if (state.galleries.isEmpty) {
+          _pages = null;
+        }
+        return super.loadMore(checkLoadingState: checkLoadingState);
+      });
 
   @override
   Future<void> loadBefore() => _loadPage(super.loadBefore);
@@ -93,12 +108,12 @@ class HistoryPageLogic extends OldBasePageLogic {
   Future<void> jumpPageByIndex(int pageIndex) => _loadPage(() => super.jumpPageByIndex(pageIndex));
 
   @override
-  Future<void> handleTapFilterButton([EHSearchConfigDialogType type = EHSearchConfigDialogType.filter]) async {
+  Future<void> handleTapFilterButton([EHSearchConfigDialogType searchConfigDialogType = EHSearchConfigDialogType.filter]) async {
     final result = await Get.dialog<Map<String, dynamic>>(
       EHSearchConfigDialog(
         searchConfig: historyAndFavoriteSetting.historySearch.value,
         historyReadFilter: historyAndFavoriteSetting.readFilter.value,
-        type: type,
+        type: searchConfigDialogType,
       ),
     );
     if (result != null) {
@@ -114,7 +129,7 @@ class HistoryPageLogic extends OldBasePageLogic {
     }
     syncingFavorites.value = true;
     try {
-      await favoriteGalleryService.sync(account);
+      await _favorites.sync(account);
     } catch (error, stack) {
       log.error('Sync history favorites failed', error, stack);
       if (showError) {
@@ -128,32 +143,48 @@ class HistoryPageLogic extends OldBasePageLogic {
     }
   }
 
+  void _setFavorite(Gallery gallery, int? folder) {
+    if (folder == FavoriteGalleryService.unknownFolder) {
+      gallery.setFavorite(null, 'favorite'.tr);
+    } else if (gallery.favoriteTagIndex != folder || (folder == null && gallery.isFavorite)) {
+      gallery.setFavorite(folder, null);
+    }
+  }
+
+  Future<void> _updateFavoriteIcons(FavoriteChange change) async {
+    // A page may already have read the old folders but not yet appended its cards.
+    await _pageLoad;
+    if (isClosed || change.account != userSetting.ipbMemberId.value || change.account != _pages?.account) {
+      return;
+    }
+    for (final gallery in state.galleries) {
+      if (change.replaceAll || change.folders.containsKey(gallery.gid)) {
+        _setFavorite(gallery, change.folders[gallery.gid]);
+      }
+    }
+  }
+
   @override
   Future<List<dynamic>> getGalleriesAndPageInfoByPage(int pageIndex) async {
     log.info('Get history by page index $pageIndex');
 
-    final page = await historyService.getFilteredPage(
-      pageIndex,
+    final pages = _pages ??= await historyService.getFilteredPages(
       filter: historyAndFavoriteSetting.readFilter.value,
       search: historyAndFavoriteSetting.historySearch.value,
       account: userSetting.ipbMemberId.value,
     );
+    final page = await pages.getPage(pageIndex);
     final galleries = page.galleries.map((model) {
       final gallery = galleryHistoryModel2Gallery(model);
-      final folder = page.favoriteFolders[gallery.gid];
-      if (folder == FavoriteGalleryService.unknownFolder) {
-        gallery.favoriteTagName = 'favorite'.tr;
-      } else {
-        gallery.favoriteTagIndex = folder;
-      }
+      _setFavorite(gallery, page.favoriteFolders[gallery.gid]);
       return gallery;
     }).toList();
 
     return [
       galleries,
-      page.pageCount,
+      pages.pageCount,
       pageIndex >= 1 ? pageIndex - 1 : null,
-      pageIndex < page.pageCount - 1 ? pageIndex + 1 : null,
+      pageIndex < pages.pageCount - 1 ? pageIndex + 1 : null,
     ];
   }
 
